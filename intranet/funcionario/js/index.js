@@ -1,7 +1,3 @@
-const dashboardSiteRootUrl = new URL("../../../", document.currentScript.src);
-const dashboardAssetUrl = (path) =>
-  new URL(`img/${path}`, dashboardSiteRootUrl).href;
-
 async function getDashboardData() {
   const mockData = {
     userName: "Maria",
@@ -39,26 +35,6 @@ async function getDashboardData() {
         deltaLabel: "em relação a abril",
       },
     ],
-    revenue: {
-      labels: [
-        "Jan",
-        "Fev",
-        "Mar",
-        "Abr",
-        "Maio",
-        "Jun",
-        "Jul",
-        "Ago",
-        "Set",
-        "Out",
-        "Nov",
-        "Dez",
-      ],
-      values: [
-        120000, 110000, 130000, 160000, 120000, 130000, 140000, 155000, 160000,
-        112000, 98000, 190000,
-      ],
-    },
     recentBookings: [
       {
         clientName: "Ricardo Soares",
@@ -83,54 +59,6 @@ async function getDashboardData() {
         description: "Pacote Maldivas",
         value: "R$ 15.900,00",
         status: "confirmed",
-      },
-    ],
-    customerActivity: [
-      {
-        clientName: "Mariana Alves",
-        action: "Cadastrou-se na plataforma",
-        time: "há 12 min",
-      },
-      {
-        clientName: "Pedro Henrique",
-        action: "Favoritou o destino Tóquio",
-        time: "há 40 min",
-      },
-      {
-        clientName: "Juliana Santos",
-        action: "Concluiu uma reserva",
-        time: "há 1h",
-      },
-      {
-        clientName: "Rafael Souza",
-        action: "Entrou em contato via chat",
-        time: "há 2h",
-      },
-    ],
-    destinations: [
-      {
-        name: "Paris",
-        subLabel: "220 restantes",
-        deltaPercent: 18.6,
-        thumbUrl: dashboardAssetUrl("trips/paris.jpeg"),
-      },
-      {
-        name: "Tóquio",
-        subLabel: "105 restantes",
-        deltaPercent: 15.5,
-        thumbUrl: dashboardAssetUrl("airplane_trips.jpg"),
-      },
-      {
-        name: "Rio de Janeiro",
-        subLabel: "70 restantes",
-        deltaPercent: 10.3,
-        thumbUrl: dashboardAssetUrl("trips/rio_de_janeiro.jpeg"),
-      },
-      {
-        name: "Maldivas",
-        subLabel: "40 restantes",
-        deltaPercent: 7.2,
-        thumbUrl: dashboardAssetUrl("trips/maldivas.jpeg"),
       },
     ],
   };
@@ -193,117 +121,6 @@ function renderKpis(kpis) {
     .join("");
 }
 
-function buildRevenueChartSVG(revenue) {
-  const width = 800;
-  const height = 320;
-  const paddingLeft = 60;
-  const paddingRight = 16;
-  const paddingTop = 16;
-  const paddingBottom = 28;
-
-  const chartWidth = width - paddingLeft - paddingRight;
-  const chartHeight = height - paddingTop - paddingBottom;
-
-  const maxValue = Math.max(...revenue.values, 0);
-  const niceMax = Math.max(50000, Math.ceil(maxValue / 50000) * 50000);
-
-  const stepX =
-    revenue.values.length > 1 ? chartWidth / (revenue.values.length - 1) : 0;
-
-  const points = revenue.values.map((value, i) => {
-    const x = paddingLeft + i * stepX;
-    const y = paddingTop + chartHeight - (value / niceMax) * chartHeight;
-    return { x, y };
-  });
-
-  const linePath = points
-    .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-    .join(" ");
-
-  const baseline = paddingTop + chartHeight;
-  const areaPath =
-    points.length > 0
-      ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${baseline} ` +
-        `L ${points[0].x.toFixed(1)} ${baseline} Z`
-      : "";
-
-  const gridSteps = 4;
-  let gridLines = "";
-  let yLabels = "";
-  for (let i = 0; i <= gridSteps; i++) {
-    const frac = i / gridSteps;
-    const y = paddingTop + chartHeight - frac * chartHeight;
-    const value = Math.round(niceMax * frac);
-    gridLines += `<line x1="${paddingLeft}" y1="${y.toFixed(1)}" x2="${
-      width - paddingRight
-    }" y2="${y.toFixed(1)}" class="chart-gridline" />`;
-    yLabels += `<text x="${paddingLeft - 10}" y="${(y + 4).toFixed(
-      1,
-    )}" class="chart-axis-label" text-anchor="end">${value.toLocaleString(
-      "pt-BR",
-    )}</text>`;
-  }
-
-  const xLabels = revenue.labels
-    .map((label, i) => {
-      const x = paddingLeft + i * stepX;
-      return `<text x="${x.toFixed(
-        1,
-      )}" y="${height - 8}" class="chart-axis-label" text-anchor="middle">${label}</text>`;
-    })
-    .join("");
-
-  return `
-    <svg viewBox="0 0 ${width} ${height}" class="revenue-chart-svg" preserveAspectRatio="none" role="img" aria-label="Gráfico de receita mensal">
-      <defs>
-        <linearGradient id="revenueAreaGradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#f5793a" stop-opacity="0.45" />
-          <stop offset="100%" stop-color="#f5793a" stop-opacity="0" />
-        </linearGradient>
-      </defs>
-      ${gridLines}
-      <path d="${areaPath}" fill="url(#revenueAreaGradient)" stroke="none" />
-      <path d="${linePath}" fill="none" stroke="#181919" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
-      ${yLabels}
-      ${xLabels}
-    </svg>
-  `;
-}
-
-function renderRevenueChart(revenue) {
-  const wrap = document.getElementById("revenueChartWrap");
-  if (!wrap) return;
-  wrap.innerHTML = buildRevenueChartSVG(revenue);
-}
-
-function renderDestinations(destinations) {
-  const list = document.getElementById("destinationsList");
-  if (!list) return;
-
-  list.innerHTML = destinations
-    .map(
-      (dest) => `
-        <li class="destination-item">
-          <img
-            class="destination-thumb"
-            src="${dest.thumbUrl}"
-            alt="${dest.name}"
-            loading="lazy"
-          />
-          <div class="destination-info">
-            <p class="destination-name">${dest.name}</p>
-            <p class="destination-sub">${dest.subLabel}</p>
-          </div>
-          <span class="destination-delta">↑ ${dest.deltaPercent.toLocaleString(
-            "pt-BR",
-            { minimumFractionDigits: 1, maximumFractionDigits: 1 },
-          )}%</span>
-        </li>
-      `,
-    )
-    .join("");
-}
-
 function renderRecentBookings(bookings) {
   const list = document.getElementById("recentBookingsList");
   if (!list) return;
@@ -341,35 +158,6 @@ function renderRecentBookings(bookings) {
     .join("");
 }
 
-function renderCustomerActivity(activity) {
-  const list = document.getElementById("customerActivityList");
-  if (!list) return;
-
-  list.innerHTML = activity
-    .map((item) => {
-      const initials = item.clientName
-        .split(" ")
-        .slice(0, 2)
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase();
-
-      return `
-        <li class="info-list-item">
-          <div class="info-avatar">${initials}</div>
-          <div class="info-main">
-            <p class="info-title">${item.clientName}</p>
-            <p class="info-sub">${item.action}</p>
-          </div>
-          <div class="info-side">
-            <span class="info-time">${item.time}</span>
-          </div>
-        </li>
-      `;
-    })
-    .join("");
-}
-
 async function initDashboard() {
   try {
     const data = await getDashboardData();
@@ -378,10 +166,7 @@ async function initDashboard() {
     if (nameEl && data.userName) nameEl.textContent = data.userName;
 
     renderKpis(data.kpis);
-    renderRevenueChart(data.revenue);
-    renderDestinations(data.destinations);
     renderRecentBookings(data.recentBookings);
-    renderCustomerActivity(data.customerActivity);
   } catch (err) {
     console.error("Erro ao carregar o dashboard:", err);
   }

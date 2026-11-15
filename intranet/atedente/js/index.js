@@ -1,6 +1,6 @@
-const dashboardSiteRootUrl = new URL("../../../", document.currentScript.src);
-const dashboardAssetUrl = (path) =>
-  new URL(`img/${path}`, dashboardSiteRootUrl).href;
+const dashboardScriptUrl = document.currentScript.src;
+const dashboardReportUrl = new URL("../json/relatorios.json", dashboardScriptUrl);
+const dashboardMonthId = "2026-08";
 
 async function getDashboardData() {
   const mockData = {
@@ -39,26 +39,6 @@ async function getDashboardData() {
         deltaLabel: "em relação a abril",
       },
     ],
-    revenue: {
-      labels: [
-        "Jan",
-        "Fev",
-        "Mar",
-        "Abr",
-        "Maio",
-        "Jun",
-        "Jul",
-        "Ago",
-        "Set",
-        "Out",
-        "Nov",
-        "Dez",
-      ],
-      values: [
-        120000, 110000, 130000, 160000, 120000, 130000, 140000, 155000, 160000,
-        112000, 98000, 190000,
-      ],
-    },
     recentBookings: [
       {
         clientName: "Ricardo Soares",
@@ -105,32 +85,6 @@ async function getDashboardData() {
         clientName: "Rafael Souza",
         action: "Entrou em contato via chat",
         time: "há 2h",
-      },
-    ],
-    destinations: [
-      {
-        name: "Paris",
-        subLabel: "220 restantes",
-        deltaPercent: 18.6,
-        thumbUrl: dashboardAssetUrl("trips/paris.jpeg"),
-      },
-      {
-        name: "Tóquio",
-        subLabel: "105 restantes",
-        deltaPercent: 15.5,
-        thumbUrl: dashboardAssetUrl("airplane_trips.jpg"),
-      },
-      {
-        name: "Rio de Janeiro",
-        subLabel: "70 restantes",
-        deltaPercent: 10.3,
-        thumbUrl: dashboardAssetUrl("trips/rio_de_janeiro.jpeg"),
-      },
-      {
-        name: "Maldivas",
-        subLabel: "40 restantes",
-        deltaPercent: 7.2,
-        thumbUrl: dashboardAssetUrl("trips/maldivas.jpeg"),
       },
     ],
   };
@@ -193,115 +147,155 @@ function renderKpis(kpis) {
     .join("");
 }
 
-function buildRevenueChartSVG(revenue) {
-  const width = 800;
-  const height = 320;
-  const paddingLeft = 60;
-  const paddingRight = 16;
-  const paddingTop = 16;
-  const paddingBottom = 28;
+const dashboardNumber = new Intl.NumberFormat("pt-BR");
+const dashboardPercent = new Intl.NumberFormat("pt-BR", {
+  style: "percent",
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+const dashboardPercentChange = new Intl.NumberFormat("pt-BR", {
+  style: "percent",
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
 
-  const chartWidth = width - paddingLeft - paddingRight;
-  const chartHeight = height - paddingTop - paddingBottom;
-
-  const maxValue = Math.max(...revenue.values, 0);
-  const niceMax = Math.max(50000, Math.ceil(maxValue / 50000) * 50000);
-
-  const stepX =
-    revenue.values.length > 1 ? chartWidth / (revenue.values.length - 1) : 0;
-
-  const points = revenue.values.map((value, i) => {
-    const x = paddingLeft + i * stepX;
-    const y = paddingTop + chartHeight - (value / niceMax) * chartHeight;
-    return { x, y };
-  });
-
-  const linePath = points
-    .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-    .join(" ");
-
-  const baseline = paddingTop + chartHeight;
-  const areaPath =
-    points.length > 0
-      ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${baseline} ` +
-        `L ${points[0].x.toFixed(1)} ${baseline} Z`
-      : "";
-
-  const gridSteps = 4;
-  let gridLines = "";
-  let yLabels = "";
-  for (let i = 0; i <= gridSteps; i++) {
-    const frac = i / gridSteps;
-    const y = paddingTop + chartHeight - frac * chartHeight;
-    const value = Math.round(niceMax * frac);
-    gridLines += `<line x1="${paddingLeft}" y1="${y.toFixed(1)}" x2="${
-      width - paddingRight
-    }" y2="${y.toFixed(1)}" class="chart-gridline" />`;
-    yLabels += `<text x="${paddingLeft - 10}" y="${(y + 4).toFixed(
-      1,
-    )}" class="chart-axis-label" text-anchor="end">${value.toLocaleString(
-      "pt-BR",
-    )}</text>`;
+function renderAttendanceChart(months) {
+  const container = document.getElementById("attendanceChart");
+  if (!months.length) {
+    container.innerHTML =
+      '<p class="dashboard-report-empty">Não há dados de atendimentos por mês.</p>';
+    return;
   }
 
-  const xLabels = revenue.labels
-    .map((label, i) => {
-      const x = paddingLeft + i * stepX;
-      return `<text x="${x.toFixed(
-        1,
-      )}" y="${height - 8}" class="chart-axis-label" text-anchor="middle">${label}</text>`;
+  const maxTotal = Math.max(
+    ...months.map(
+      (month) => Number(month.clientsServed) + Number(month.clientsMissed),
+    ),
+    1,
+  );
+  const monthNames = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
+
+  container.innerHTML = months
+    .map((month) => {
+      const served = Number(month.clientsServed);
+      const missed = Number(month.clientsMissed);
+      const total = served + missed;
+      const servedWidth = (served / maxTotal) * 100;
+      const missedWidth = (missed / maxTotal) * 100;
+      const label = monthNames
+        .format(new Date(`${month.month}-01T00:00:00Z`))
+        .replace(".", "");
+
+      return `
+        <div class="attendance-row">
+          <span class="attendance-month">${label}</span>
+          <div
+            class="attendance-track"
+            role="img"
+            aria-label="${label}: ${dashboardNumber.format(served)} atendidos e ${dashboardNumber.format(missed)} não atendidos"
+          >
+            <span class="attendance-bar-served" style="width: ${servedWidth}%"></span>
+            <span class="attendance-bar-missed" style="width: ${missedWidth}%"></span>
+          </div>
+          <span class="attendance-total">${dashboardNumber.format(total)}</span>
+        </div>
+      `;
     })
     .join("");
+}
 
-  return `
-    <svg viewBox="0 0 ${width} ${height}" class="revenue-chart-svg" preserveAspectRatio="none" role="img" aria-label="Gráfico de receita mensal">
-      <defs>
-        <linearGradient id="revenueAreaGradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#f5793a" stop-opacity="0.45" />
-          <stop offset="100%" stop-color="#f5793a" stop-opacity="0" />
-        </linearGradient>
-      </defs>
-      ${gridLines}
-      <path d="${areaPath}" fill="url(#revenueAreaGradient)" stroke="none" />
-      <path d="${linePath}" fill="none" stroke="#181919" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
-      ${yLabels}
-      ${xLabels}
+function renderAugustSummary(months) {
+  const current = months.find((month) => month.month === dashboardMonthId);
+  const currentIndex = months.findIndex((month) => month.month === dashboardMonthId);
+  const previous = currentIndex > 0 ? months[currentIndex - 1] : null;
+  if (!current) throw new Error("O resumo de agosto não está disponível.");
+
+  const served = Number(current.clientsServed);
+  const missed = Number(current.clientsMissed);
+  const attendanceRate = served + missed ? served / (served + missed) : 0;
+  const bookings = Number(current.bookings);
+  const conversionRate = served ? bookings / served : 0;
+  const responseMinutes = Number(current.avgResponseMinutes);
+  const ratingsCount = Number(current.ratingsCount);
+
+  document.getElementById("summaryTitle").textContent = "Resumo de Agosto";
+  document.getElementById("summaryDonut").innerHTML = `
+    <svg class="dashboard-donut" viewBox="0 0 168 168" role="img" aria-label="Taxa de atendimento: ${dashboardPercent.format(attendanceRate)}">
+      <circle class="dashboard-donut-track" cx="84" cy="84" r="64"></circle>
+      <circle class="dashboard-donut-arc" cx="84" cy="84" r="64" stroke-dasharray="${2 * Math.PI * 64 * attendanceRate} ${2 * Math.PI * 64 * (1 - attendanceRate)}" transform="rotate(-90 84 84)"></circle>
+      <text class="dashboard-donut-value" x="84" y="88" text-anchor="middle">${dashboardPercent.format(attendanceRate)}</text>
+      <text class="dashboard-donut-label" x="84" y="108" text-anchor="middle">atendimento</text>
     </svg>
   `;
-}
 
-function renderRevenueChart(revenue) {
-  const wrap = document.getElementById("revenueChartWrap");
-  if (!wrap) return;
-  wrap.innerHTML = buildRevenueChartSVG(revenue);
-}
+  const stats = [
+    {
+      label: "Reservas fechadas",
+      value: dashboardNumber.format(bookings),
+      change: previous && Number(previous.bookings)
+        ? (bookings - Number(previous.bookings)) / Number(previous.bookings)
+        : null,
+      goodWhenDown: false,
+    },
+    {
+      label: "Taxa de conversão",
+      value: dashboardPercent.format(conversionRate),
+      change: previous && Number(previous.bookings) && Number(previous.clientsServed)
+        ? (conversionRate - Number(previous.bookings) / Number(previous.clientsServed)) /
+          (Number(previous.bookings) / Number(previous.clientsServed))
+        : null,
+      goodWhenDown: false,
+    },
+    {
+      label: "Tempo médio de resposta",
+      value: `${dashboardNumber.format(responseMinutes)} min`,
+      change: previous && Number(previous.avgResponseMinutes)
+        ? (responseMinutes - Number(previous.avgResponseMinutes)) /
+          Number(previous.avgResponseMinutes)
+        : null,
+      goodWhenDown: true,
+    },
+    {
+      label: "Avaliações recebidas",
+      value: dashboardNumber.format(ratingsCount),
+      change: null,
+    },
+  ];
 
-function renderDestinations(destinations) {
-  const list = document.getElementById("destinationsList");
-  if (!list) return;
-
-  list.innerHTML = destinations
-    .map(
-      (dest) => `
-        <li class="destination-item">
-          <img
-            class="destination-thumb"
-            src="${dest.thumbUrl}"
-            alt="${dest.name}"
-            loading="lazy"
-          />
-          <div class="destination-info">
-            <p class="destination-name">${dest.name}</p>
-            <p class="destination-sub">${dest.subLabel}</p>
-          </div>
-          <span class="destination-delta">↑ ${dest.deltaPercent.toLocaleString(
-            "pt-BR",
-            { minimumFractionDigits: 1, maximumFractionDigits: 1 },
-          )}%</span>
-        </li>
-      `,
-    )
+  document.getElementById("summaryStats").innerHTML = stats
+    .map(({ label, value, change, goodWhenDown }) => {
+      const delta = change === null
+        ? ""
+        : `<span class="dashboard-summary-delta${(goodWhenDown ? change <= 0 : change >= 0) ? "" : " negative"}">${change >= 0 ? "↑" : "↓"} ${dashboardPercentChange.format(Math.abs(change))}</span>`;
+      return `<div class="dashboard-summary-stat"><dt>${label}</dt><dd>${value}${delta}</dd></div>`;
+    })
     .join("");
+}
+
+async function renderDashboardReport() {
+  try {
+    const response = await fetch(dashboardReportUrl, {
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) {
+      throw new Error(`Resposta inesperada do servidor (HTTP ${response.status}).`);
+    }
+
+    const report = await response.json();
+    if (!Array.isArray(report.months)) {
+      throw new Error("Os dados mensais do relatório estão inválidos.");
+    }
+
+    renderAttendanceChart(report.months);
+    renderAugustSummary(report.months);
+  } catch (error) {
+    console.error("Erro ao carregar o resumo de atendimentos do dashboard:", error);
+    document.getElementById("attendanceChart").innerHTML =
+      '<p class="dashboard-report-empty">Não foi possível carregar os dados de atendimentos.</p>';
+    document.getElementById("summaryDonut").innerHTML = "";
+    document.getElementById("summaryStats").innerHTML =
+      '<div class="dashboard-summary-stat"><dt>Resumo indisponível</dt><dd>Não foi possível carregar o resumo de agosto.</dd></div>';
+  }
 }
 
 function renderRecentBookings(bookings) {
@@ -378,10 +372,9 @@ async function initDashboard() {
     if (nameEl && data.userName) nameEl.textContent = data.userName;
 
     renderKpis(data.kpis);
-    renderRevenueChart(data.revenue);
-    renderDestinations(data.destinations);
     renderRecentBookings(data.recentBookings);
     renderCustomerActivity(data.customerActivity);
+    renderDashboardReport();
   } catch (err) {
     console.error("Erro ao carregar o dashboard:", err);
   }

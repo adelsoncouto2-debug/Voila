@@ -733,8 +733,6 @@ function update() {
   });
 
   renderKpis(report);
-  renderValueBars("relDestChart", report.byDestination, "");
-  renderCompany(report);
   renderTime(report);
   renderComplaints(report);
   state.page = renderTable(report, state.page);
@@ -856,6 +854,33 @@ async function initReports() {
   }
 }
 
+async function initDashboardCharts() {
+  try {
+    const data = await getReportData();
+    const today = startOfDay(new Date());
+    const report = computeReport(data, {
+      start: addDays(today, -29),
+      end: today,
+      destination: "all",
+      company: "all",
+    });
+
+    renderValueBars("relDestChart", report.byDestination, "");
+    renderCompany(report);
+  } catch (err) {
+    console.error("Erro ao carregar os gráficos de vendas:", err);
+    const message = '<p class="rel-empty">Não foi possível carregar os gráficos.</p>';
+    el("relDestChart").innerHTML = message;
+    el("relCompanyChart").innerHTML = message;
+  }
+}
+
 if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", initReports);
+  document.addEventListener("DOMContentLoaded", () => {
+    if (el("relKpiGrid")) {
+      initReports();
+    } else if (el("relDestChart") && el("relCompanyChart")) {
+      initDashboardCharts();
+    }
+  });
 }

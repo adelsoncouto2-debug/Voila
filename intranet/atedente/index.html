@@ -37,15 +37,20 @@
 
       <section class="dashboard-grid">
         <div class="dash-card chart-card">
-          <h3 class="dash-card-title">Receita Mensal</h3>
-          <div class="chart-wrap" id="revenueChartWrap">
-
+          <div class="card-head">
+            <h3 class="dash-card-title">Atendimentos por mês</h3>
+            <ul class="chart-legend" aria-label="Legenda do gráfico">
+              <li><i class="dot dot-served"></i>Atendidos</li>
+              <li><i class="dot dot-missed"></i>Não atendidos</li>
+            </ul>
           </div>
+          <div class="attendance-chart" id="attendanceChart"></div>
         </div>
 
-        <div class="dash-card destinations-card">
-          <h3 class="dash-card-title">Destinos mais procurados</h3>
-          <ul class="destinations-list" id="destinationsList"></ul>
+        <div class="dash-card summary-card">
+          <h3 class="dash-card-title" id="summaryTitle">Resumo de Agosto</h3>
+          <div class="donut-wrap" id="summaryDonut"></div>
+          <dl class="dashboard-summary-stats" id="summaryStats"></dl>
         </div>
       </section>
 

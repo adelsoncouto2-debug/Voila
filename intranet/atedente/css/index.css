@@ -3,8 +3,6 @@ body {
   margin: 0;
   font-family: "Open Sans", sans-serif;
 }
-
-/* Variáveis essenciais (sem o bloco :root antigo que você não queria) */
 .dashboard-main {
   --dash-navy: #0d2a4d;
   --dash-orange: #f5793a;
@@ -30,8 +28,6 @@ body {
     padding: 24px var(--container-pad) 40px;
   }
 }
-
-/* Garante que o header use a mesma largura do main */
 #header .header-container,
 #header .nav-container,
 #header .header-inner {
@@ -57,7 +53,6 @@ body {
   margin: 0 0 32px;
 }
 
-/* ========== KPI CARDS PADRONIZADOS ========== */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -76,13 +71,12 @@ body {
   height: 100%;
 }
 
-/* Topo com altura fixa para alinhar a linha divisória em todos os cards */
 .kpi-card-top {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 24px;
-  min-height: 110px; /* altura padronizada */
+  min-height: 110px;
   box-sizing: border-box;
 }
 
@@ -101,7 +95,7 @@ body {
 .kpi-icon svg {
   width: 26px;
   height: 26px;
-  fill: #ffffff; /* ícones brancos */
+  fill: #ffffff;
   stroke: #ffffff;
 }
 
@@ -122,7 +116,6 @@ body {
   word-break: break-word;
 }
 
-/* Footer sempre na mesma altura por causa do min-height do top */
 .kpi-card-footer {
   border-top: 1px solid var(--dash-border);
   padding: 12px 24px;
@@ -131,7 +124,7 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: auto; /* empurra para baixo */
+  margin-top: auto;
 }
 
 .kpi-delta {
@@ -146,7 +139,6 @@ body {
   color: #d9534f;
 }
 
-/* ========== RESTANTE DO DASHBOARD (mantido + pequenos ajustes) ========== */
 .dashboard-grid {
   display: grid;
   grid-template-columns: 1.6fr 1fr;
@@ -176,79 +168,174 @@ body {
   flex-direction: column;
 }
 
-.chart-wrap {
-  position: relative;
-  flex: 1;
-  min-height: 320px;
+.chart-card .card-head {
+  margin-bottom: 20px;
 }
 
-.revenue-chart-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+.chart-card .card-head .dash-card-title {
+  margin: 0;
 }
 
-.chart-gridline {
-  stroke: #f0f1f3;
-  stroke-width: 1;
-}
-
-.chart-axis-label {
-  fill: var(--dash-gray-text);
-  font-family: "Open Sans", sans-serif;
-  font-size: 11px;
-}
-
-.destinations-list {
-  list-style: none;
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin: 0;
   padding: 0;
+  list-style: none;
+  color: var(--dash-gray-text);
+  font-size: 12px;
+}
+
+.chart-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.dot-served,
+.attendance-bar-served {
+  background: var(--dash-orange);
+}
+
+.dot-missed,
+.attendance-bar-missed {
+  background: var(--dash-navy);
+}
+
+.attendance-chart {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 13px;
 }
 
-.destination-item {
-  display: flex;
+.attendance-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 42px;
   align-items: center;
-  gap: 14px;
-  border: 1px solid var(--dash-border);
-  border-radius: 12px;
-  padding: 10px;
+  gap: 10px;
+  min-height: 20px;
 }
 
-.destination-thumb {
-  width: 56px;
-  height: 56px;
-  border-radius: 10px;
-  object-fit: cover;
-  flex-shrink: 0;
-  background: var(--dash-orange-light);
-}
-
-.destination-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.destination-name {
-  color: var(--dash-navy);
-  font-size: 15px;
-  font-weight: 600;
-  margin: 0 0 2px;
-}
-
-.destination-sub {
+.attendance-month,
+.attendance-total {
   color: var(--dash-gray-text);
-  font-size: 13px;
+  font-size: 12px;
+}
+
+.attendance-total {
+  color: var(--dash-navy);
+  font-weight: 700;
+  text-align: right;
+}
+
+.attendance-track {
+  display: flex;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #eef0f3;
+}
+
+.attendance-bar-served,
+.attendance-bar-missed {
+  height: 100%;
+}
+
+.attendance-bar-served {
+  border-radius: 999px 0 0 999px;
+}
+
+.attendance-bar-missed {
+  border-radius: 0 999px 999px 0;
+}
+
+.summary-card .donut-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.dashboard-donut {
+  width: 168px;
+  height: 168px;
+}
+
+.dashboard-donut-track {
+  fill: none;
+  stroke: var(--dash-border);
+  stroke-width: 18;
+}
+
+.dashboard-donut-arc {
+  fill: none;
+  stroke: var(--dash-orange);
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+
+.dashboard-donut-value {
+  fill: var(--dash-navy);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.dashboard-donut-label {
+  fill: var(--dash-gray-text);
+  font-size: 12px;
+}
+
+.dashboard-summary-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   margin: 0;
 }
 
-.destination-delta {
+.dashboard-summary-stat {
+  min-width: 0;
+  border: 1px solid var(--dash-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.dashboard-summary-stat dt {
+  margin: 0 0 2px;
+  color: var(--dash-gray-text);
+  font-size: 12px;
+}
+
+.dashboard-summary-stat dd {
+  margin: 0;
+  color: var(--dash-navy);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.dashboard-summary-delta {
+  display: block;
+  margin-top: 3px;
   color: var(--dash-green);
+  font-size: 11px;
   font-weight: 700;
+}
+
+.dashboard-summary-delta.negative {
+  color: #d9534f;
+}
+
+.dashboard-report-empty {
+  margin: 24px 0;
+  color: var(--dash-gray-text);
   font-size: 14px;
-  flex-shrink: 0;
+  text-align: center;
 }
 
 .dashboard-grid-bottom {
@@ -341,7 +428,6 @@ body {
   white-space: nowrap;
 }
 
-/* Responsivo */
 @media (max-width: 1200px) {
   .kpi-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -352,6 +438,10 @@ body {
   .dashboard-grid,
   .dashboard-grid-bottom {
     grid-template-columns: 1fr;
+  }
+
+  .attendance-chart {
+    gap: 12px;
   }
 }
 

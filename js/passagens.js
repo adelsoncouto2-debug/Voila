@@ -33,6 +33,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     const button = evento.target.closest(".flight-card__pay");
     if (!button) return;
 
+    if (!sessionStorage.getItem("usuarioLogado")) {
+      const loginModal = document.querySelector(".login-modal");
+      if (loginModal) {
+        loginModal.classList.add("open");
+      } else {
+        console.error("Não foi possível abrir o login para continuar a compra.");
+        window.alert("Faça login para continuar com a compra.");
+      }
+      return;
+    }
+
     const card = button.closest(".flight-card");
     const voo = todosVoos.find(
       (item) => String(item.id) === card?.dataset.id,

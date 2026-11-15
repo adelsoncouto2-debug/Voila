@@ -142,6 +142,17 @@ function formatCurrency(value) {
 }
 
 function completePayment(methodName) {
+  if (checkoutMode && !sessionStorage.getItem("usuarioLogado")) {
+    const loginModal = document.querySelector(".login-modal");
+    if (loginModal) {
+      loginModal.classList.add("open");
+    } else {
+      console.error("Não foi possível abrir o login para concluir a compra.");
+    }
+    showToast("Faça login antes de concluir a compra.", true);
+    return;
+  }
+
   const booking = getCheckoutBooking();
   sessionStorage.setItem(
     "voila_payment_status",
