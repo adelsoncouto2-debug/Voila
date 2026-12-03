@@ -13,7 +13,7 @@ body {
 
 :root {
   --container-width: 90%;
-  --container-max: 1400px;
+  --container-max: 1200px;
   --container-pad: 40px;
 }
 .header {
@@ -21,7 +21,7 @@ body {
   min-height: 70px;
   background: #f5f7fa;
   width: var(--container-width);
-  max-width: var(--container-max);
+  max-width: 1260px;
   margin: 0 auto;
   padding: 0 var(--container-pad);
   display: flex;
@@ -705,17 +705,7 @@ a {
 
 
 
-@media (max-width: 1400px) {
-  .header {
-    width: calc(100% - 80px);
-  }
-}
-
 @media (max-width: 1100px) {
-  .header {
-    width: calc(100% - 40px);
-  }
-
   .header-text {
     gap: 18px;
   }
@@ -754,7 +744,8 @@ a {
 
 @media (max-width: 850px) {
   .header {
-    width: calc(100% - 30px);
+    width: var(--container-width);
+    max-width: var(--container-max);
   }
 
   .header-text {
@@ -805,11 +796,11 @@ a {
 
 @media (max-width: 850px) {
   .header {
-    width: 100%;
-    max-width: none;
+    width: var(--container-width);
+    max-width: var(--container-max);
     min-height: 64px;
     height: 64px;
-    padding: 0 16px;
+    padding: 0 var(--container-pad);
     position: relative;
   }
   .header-left {
@@ -917,5 +908,11 @@ a {
     width: auto;
     max-height: calc(100vh - 86px);
     overflow-y: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .header {
+    padding: 0 16px;
   }
 }
