@@ -155,6 +155,85 @@ body {
   margin-bottom: 24px;
 }
 
+.dashboard-grid-sales {
+  grid-template-columns: 1fr 1fr;
+}
+
+.report-chart-subtitle {
+  margin: -16px 0 20px;
+  color: var(--dash-gray-text);
+  font-size: 13px;
+}
+
+.report-chart-note {
+  margin: 18px 0 0;
+  color: var(--dash-gray-text);
+  font-size: 13px;
+}
+
+.report-chart-note b {
+  color: var(--dash-navy);
+}
+
+.dashboard-main .rel-empty {
+  margin: 24px 0;
+  color: var(--dash-gray-text);
+  text-align: center;
+  font-size: 14px;
+}
+
+.dashboard-main .rel-hbar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dashboard-main .rel-hrow {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 100px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.dashboard-main .rel-hname {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-main .rel-track {
+  height: 14px;
+  border-radius: 999px;
+  background: #eef0f3;
+  overflow: hidden;
+}
+
+.dashboard-main .rel-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--dash-orange);
+}
+
+.dashboard-main .rel-fill.navy {
+  background: var(--dash-navy);
+}
+
+.dashboard-main .rel-fill.muted {
+  background: #cfd5de;
+}
+
+.dashboard-main .rel-hval {
+  text-align: right;
+  font-weight: 700;
+}
+
+.dashboard-main .rel-hval small {
+  display: block;
+  color: var(--dash-gray-text);
+  font-size: 11px;
+  font-weight: 400;
+}
+
 .dash-card {
   background: #fff;
   border: 1px solid var(--dash-border);
@@ -171,88 +250,12 @@ body {
   margin: 0 0 20px;
 }
 
-.chart-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.chart-wrap {
-  position: relative;
-  flex: 1;
-  min-height: 320px;
-}
-
-.revenue-chart-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.chart-gridline {
-  stroke: #f0f1f3;
-  stroke-width: 1;
-}
-
-.chart-axis-label {
-  fill: var(--dash-gray-text);
-  font-family: "Open Sans", sans-serif;
-  font-size: 11px;
-}
-
-.destinations-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.destination-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  border: 1px solid var(--dash-border);
-  border-radius: 12px;
-  padding: 10px;
-}
-
-.destination-thumb {
-  width: 56px;
-  height: 56px;
-  border-radius: 10px;
-  object-fit: cover;
-  flex-shrink: 0;
-  background: var(--dash-orange-light);
-}
-
-.destination-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.destination-name {
-  color: var(--dash-navy);
-  font-size: 15px;
-  font-weight: 600;
-  margin: 0 0 2px;
-}
-
-.destination-sub {
-  color: var(--dash-gray-text);
-  font-size: 13px;
-  margin: 0;
-}
-
-.destination-delta {
-  color: var(--dash-green);
-  font-weight: 700;
-  font-size: 14px;
-  flex-shrink: 0;
-}
-
 .dashboard-grid-bottom {
   grid-template-columns: 1fr 1fr;
+}
+
+.dashboard-grid-reservations {
+  grid-template-columns: 1fr;
 }
 
 .info-list {
@@ -366,5 +369,11 @@ body {
 
   .kpi-card-top {
     min-height: 100px;
+  }
+
+  .dashboard-main .rel-hrow {
+    grid-template-columns: 78px minmax(0, 1fr) 88px;
+    gap: 8px;
+    font-size: 12px;
   }
 }

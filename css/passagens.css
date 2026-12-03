@@ -17,6 +17,17 @@ main {
   padding: 0 24px;
 }
 
+.products-area > #filter {
+  flex: 0 0 300px;
+}
+
+.products-area > #filter > .page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
 .passagens-container {
   flex: 1;
   min-width: 0;
@@ -92,6 +103,10 @@ main {
 @media (max-width: 900px) {
   .products-area {
     flex-direction: column;
+  }
+
+  .products-area > #filter {
+    flex-basis: auto;
   }
 
   .lista-header {

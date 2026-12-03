@@ -5,7 +5,18 @@
       src="{{SITE_ROOT}}img/header-logo.webp"
       alt="Voilà"
     />
-    <nav class="header-text" aria-label="Navegação principal">
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-label="Abrir menu"
+      aria-expanded="false"
+      aria-controls="intranet-navigation"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="header-text" id="intranet-navigation" aria-label="Navegação principal">
       <h3>
         <a class="text" href="{{INTRANET_ROOT}}index.html">Dashboard</a>
       </h3>

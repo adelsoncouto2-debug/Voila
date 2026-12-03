@@ -33,6 +33,9 @@ body {
   height: 100%;
   flex: 1;
 }
+.menu-toggle {
+  display: none;
+}
 .header-logo {
   height: 125%;
 }
@@ -685,6 +688,47 @@ a {
 .login-button:hover {
   background: #17254b;
 }
+.site-toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 280px;
+  max-width: calc(100vw - 48px);
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #1f9d55;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(31, 157, 85, 0.28);
+  font-family: "Open Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateX(30px);
+  transition: 0.25s ease;
+}
+.site-toast.open {
+  opacity: 1;
+  transform: translateX(0);
+}
+.site-toast.error {
+  background: #d64545;
+  box-shadow: 0 10px 30px rgba(214, 69, 69, 0.24);
+}
+.site-toast-icon {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 16px;
+}
 @media (max-width: 1400px) {
   .header {
     width: calc(100% - 80px);
@@ -734,47 +778,192 @@ a {
 
 @media (max-width: 850px) {
   .header {
-    width: calc(100% - 30px);
+    width: 100%;
+    max-width: none;
+    min-height: 64px;
+    height: 64px;
+    padding: 0 16px;
+    position: relative;
   }
 
-  .header-text {
+  .header-left {
+    justify-content: space-between;
     gap: 12px;
   }
 
-  .text,
-  .text-selected {
-    font-size: 15px;
+  .header-logo {
+    height: 58px;
+  }
+
+  .menu-toggle {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    order: 3;
+  }
+
+  .menu-toggle span {
+    width: 24px;
+    height: 2px;
+    border-radius: 2px;
+    background: #1e2d5b;
+    transition: 0.25s ease;
+  }
+
+  .menu-toggle.open span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .menu-toggle.open span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .menu-toggle.open span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .header-text {
+    position: absolute;
+    top: 64px;
+    left: 12px;
+    right: 12px;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 10px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(30, 45, 91, 0.16);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: 0.2s ease;
+  }
+
+  .header-text.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .header-text h3 {
+    width: 100%;
+    margin: 0;
+  }
+
+  .header-text h3 a {
+    display: block;
+    padding: 12px 10px;
+    border-bottom: 1px solid #eef0f5;
+  }
+
+  .header-text h3:last-of-type a {
+    border-bottom: 0;
+  }
+
+  .vai-container {
+    width: 82px;
+    height: 48px;
+    margin: 4px 10px;
+  }
+
+  .login-container,
+  .logged-container {
+    margin-right: 0;
   }
 
   .login {
-    width: 170px;
+    width: 44px;
+    height: 44px;
+    margin-left: 8px;
+    border-radius: 50%;
   }
 
-  .login-text {
-    font-size: 15px;
+  .login-text,
+  .login .arrow-down {
+    display: none;
+  }
+
+  .login .profile-icon {
+    position: static;
+    height: 24px;
   }
 
   .user-button {
-    min-width: 140px;
-    padding: 0 35px;
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin-left: 6px;
   }
 
-  .user-button .user-name {
-    font-size: 15px;
+  .user-button .user-name,
+  .user-button .arrow-down {
+    display: none;
+  }
+
+  .user-button .profile-icon {
+    position: static;
   }
 
   .notification-button {
-    width: 38px;
-    height: 38px;
-  }
-
-  .notification-button svg {
-    width: 19px;
-    height: 19px;
+    width: 44px;
+    height: 44px;
   }
 
   .notification-dropdown,
+  .user-dropdown,
   .user-dropdown-logged {
-    width: 270px;
+    position: fixed;
+    top: 74px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100vh - 86px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-toast {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .header {
+    min-height: 60px;
+    height: 60px;
+    padding: 0 10px;
+  }
+
+  .header-logo {
+    height: 52px;
+  }
+
+  .menu-toggle {
+    margin-left: auto;
+  }
+
+  .header-text {
+    top: 60px;
+  }
+
+  .notification-dropdown,
+  .user-dropdown,
+  .user-dropdown-logged {
+    top: 70px;
   }
 }

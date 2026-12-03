@@ -19,6 +19,26 @@ fetch(new URL("components/header.html", intranetHeaderRootUrl), {
       .replaceAll("{{SITE_ROOT}}", siteHeaderRootUrl.href)
       .replaceAll("{{INTRANET_ROOT}}", intranetHeaderRootUrl.href);
 
+    const header = document.querySelector(".header");
+    const menuToggle = header?.querySelector(".menu-toggle");
+    const headerNavigation = header?.querySelector(".header-text");
+    if (menuToggle && headerNavigation) {
+      menuToggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const isOpen = headerNavigation.classList.toggle("open");
+        menuToggle.classList.toggle("open", isOpen);
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+      });
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 850) {
+          headerNavigation.classList.remove("open");
+          menuToggle.classList.remove("open");
+          menuToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+
     const pagina = window.location.pathname.split("/").pop() || "index.html";
     document.querySelectorAll(".header-text a.text").forEach((link) => {
       const href = link.getAttribute("href").split("/").pop();
@@ -83,6 +103,9 @@ fetch(new URL("components/header.html", intranetHeaderRootUrl), {
       if (notificationButton) {
         notificationButton.setAttribute("aria-expanded", "false");
       }
+      headerNavigation?.classList.remove("open");
+      menuToggle?.classList.remove("open");
+      menuToggle?.setAttribute("aria-expanded", "false");
     });
 
     function entrar(nome, email) {

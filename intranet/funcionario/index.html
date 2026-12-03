@@ -35,26 +35,25 @@
         aria-label="Indicadores do mês"
       ></section>
 
-      <section class="dashboard-grid">
-        <div class="dash-card chart-card">
-          <h3 class="dash-card-title">Receita Mensal</h3>
-          <div class="chart-wrap" id="revenueChartWrap"></div>
+      <section class="dashboard-grid dashboard-grid-sales">
+        <div class="dash-card">
+          <h3 class="dash-card-title">Vendas por destino</h3>
+          <p class="report-chart-subtitle">Valor vendido no período</p>
+          <div id="relDestChart"></div>
         </div>
 
-        <div class="dash-card destinations-card">
-          <h3 class="dash-card-title">Destinos mais procurados</h3>
-          <ul class="destinations-list" id="destinationsList"></ul>
+        <div class="dash-card">
+          <h3 class="dash-card-title">Vendas por companhia</h3>
+          <p class="report-chart-subtitle">Valor vendido no período</p>
+          <div id="relCompanyChart"></div>
+          <p class="report-chart-note" id="relCompanyNote"></p>
         </div>
       </section>
 
-      <section class="dashboard-grid dashboard-grid-bottom">
+      <section class="dashboard-grid dashboard-grid-reservations">
         <div class="dash-card">
           <h3 class="dash-card-title">Últimas reservas</h3>
           <ul class="info-list" id="recentBookingsList"></ul>
-        </div>
-        <div class="dash-card">
-          <h3 class="dash-card-title">Atividade de clientes</h3>
-          <ul class="info-list" id="customerActivityList"></ul>
         </div>
       </section>
     </main>
@@ -63,6 +62,7 @@
 
     <script src="./js/header.js"></script>
     <script src="./js/footer.js"></script>
+    <script src="../ceo/js/relatorios.js"></script>
     <script src="./js/index.js"></script>
   </body>
 </html>

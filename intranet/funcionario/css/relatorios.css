@@ -133,6 +133,26 @@ main {
   animation: rp-spin 0.9s linear infinite;
 }
 
+.employee-activity-card,
+.employee-reservations-card {
+  margin-bottom: 24px;
+}
+
+.employee-reservation-status {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #e8f4ec;
+  color: #267343;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.employee-reservation-status.marcada {
+  background: #fff4e5;
+  color: #945900;
+}
+
 @keyframes rp-spin {
   to {
     transform: rotate(360deg);
