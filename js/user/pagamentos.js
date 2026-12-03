@@ -168,7 +168,14 @@ if (checkoutMode) {
   const summaryTotal = document.getElementById("checkout-total");
 
   checkoutSummary.hidden = false;
-  if (booking?.flight) {
+  if (booking?.hotel) {
+    const hotel = booking.hotel;
+    document.getElementById("checkout-title").textContent =
+      "Resumo da hospedagem";
+    summaryDescription.textContent =
+      `${hotel.name} · ${hotel.checkIn} → ${hotel.checkOut}`;
+    summaryTotal.textContent = hotel.price;
+  } else if (booking?.flight) {
     const flight = booking.flight;
     const comboName = booking.combo ? `${booking.combo.name} + ` : "";
     summaryDescription.textContent =

@@ -324,6 +324,12 @@ main {
   border: 2px dashed hsl(34, 100%, 75%);
   border-radius: 16px;
 }
+
+.saved_list[hidden],
+.empty_state[hidden] {
+  display: none;
+}
+
 .empty_state .method_icon {
   margin-bottom: 8px;
   background-color: #ffffff;

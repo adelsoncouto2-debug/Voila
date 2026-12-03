@@ -3,12 +3,12 @@ async function getDashboardData() {
     userName: "Maria",
     kpis: [
       {
-        id: "revenue",
-        label: "Receita do Mês",
-        value: "R$ 120.450,00",
-        icon: "💲",
-        deltaPercent: 18.6,
-        deltaLabel: "em relação a abril",
+        id: "trips",
+        label: "Viagens cadastradas",
+        value: "12",
+        icon: "",
+        deltaPercent: null,
+        deltaLabel: "no catálogo atual",
       },
       {
         id: "bookings",
@@ -27,12 +27,12 @@ async function getDashboardData() {
         deltaLabel: "em relação a abril",
       },
       {
-        id: "conversion",
-        label: "Taxa de conversão",
-        value: "27,6%",
-        icon: "📈",
-        deltaPercent: 18.6,
-        deltaLabel: "em relação a abril",
+        id: "activeReservations",
+        label: "Reservas ativas",
+        value: "4",
+        icon: "",
+        deltaPercent: null,
+        deltaLabel: "reservadas ou marcadas",
       },
     ],
     recentBookings: [
@@ -67,9 +67,10 @@ async function getDashboardData() {
 }
 // Ícones SVG brancos (substituem os emojis)
 const kpiIcons = {
-  revenue: `
+  trips: `
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05.82 1.87 2.65 1.87 1.96 0 2.4-.98 2.4-1.59 0-.83-.44-1.61-2.67-2.14-2.48-.6-4.18-1.62-4.18-3.67 0-1.72 1.39-2.84 3.11-3.21V4h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-1.11-.64-1.87-2.22-1.87-1.5 0-2.4.68-2.4 1.64 0 .84.65 1.39 2.67 1.91s4.18 1.39 4.18 3.91c-.01 1.83-1.38 2.83-3.12 3.16z" fill="currentColor"/>
+      <path d="M20 10.5c0 5.4-8 11-8 11s-8-5.6-8-11a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="2"/>
+      <circle cx="12" cy="10.5" r="2.5" stroke="currentColor" stroke-width="2"/>
     </svg>`,
   bookings: `
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -77,11 +78,14 @@ const kpiIcons = {
     </svg>`,
   promotions: `
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z" fill="currentColor"/>
+      <path d="m20.6 13.4-7.2 7.2a2 2 0 0 1-2.8 0l-8.2-8.2A2 2 0 0 1 1.8 11V4a2 2 0 0 1 2-2h7a2 2 0 0 1 1.4.6l8.4 8a2 2 0 0 1 0 2.8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="7" cy="7" r="1.5" fill="currentColor"/>
+      <path d="m14 7 3 3m-7 4 3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
     </svg>`,
-  conversion: `
+  activeReservations: `
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99l1.5 1.5z" fill="currentColor"/>
+      <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/>
+      <path d="M16 3v4M8 3v4M3 10h18M8 15l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
 };
 
@@ -93,11 +97,14 @@ function renderKpis(kpis) {
     .map((kpi) => {
       const isNegative = kpi.deltaPercent < 0;
       const arrow = isNegative ? "↓" : "↑";
+      const hasDelta = Number.isFinite(kpi.deltaPercent);
       const deltaClass = isNegative ? "kpi-delta negative" : "kpi-delta";
-      const deltaAbs = Math.abs(kpi.deltaPercent).toLocaleString("pt-BR", {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      });
+      const deltaAbs = hasDelta
+        ? Math.abs(kpi.deltaPercent).toLocaleString("pt-BR", {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          })
+        : "";
 
       // Usa o SVG correspondente ou fallback
       const iconSvg = kpiIcons[kpi.id] || kpi.icon;
@@ -112,7 +119,7 @@ function renderKpis(kpis) {
             </div>
           </div>
           <div class="kpi-card-footer">
-            <span class="${deltaClass}">${arrow} ${deltaAbs}%</span>
+            ${hasDelta ? `<span class="${deltaClass}">${arrow} ${deltaAbs}%</span>` : ""}
             <span>${kpi.deltaLabel}</span>
           </div>
         </div>

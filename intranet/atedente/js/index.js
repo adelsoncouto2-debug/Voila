@@ -5,40 +5,6 @@ const dashboardMonthId = "2026-08";
 async function getDashboardData() {
   const mockData = {
     userName: "Maria",
-    kpis: [
-      {
-        id: "revenue",
-        label: "Receita do Mês",
-        value: "R$ 120.450,00",
-        icon: "💲",
-        deltaPercent: 18.6,
-        deltaLabel: "em relação a abril",
-      },
-      {
-        id: "bookings",
-        label: "Reservas Realizadas",
-        value: "853",
-        icon: "💼",
-        deltaPercent: 12.6,
-        deltaLabel: "em relação a abril",
-      },
-      {
-        id: "promotions",
-        label: "Promoções Ativas",
-        value: "12",
-        icon: "🏷️",
-        deltaPercent: 18.6,
-        deltaLabel: "em relação a abril",
-      },
-      {
-        id: "conversion",
-        label: "Taxa de conversão",
-        value: "27,6%",
-        icon: "📈",
-        deltaPercent: 18.6,
-        deltaLabel: "em relação a abril",
-      },
-    ],
     recentBookings: [
       {
         clientName: "Ricardo Soares",
@@ -93,21 +59,23 @@ async function getDashboardData() {
 }
 // Ícones SVG brancos (substituem os emojis)
 const kpiIcons = {
-  revenue: `
+  peopleServed: `
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05.82 1.87 2.65 1.87 1.96 0 2.4-.98 2.4-1.59 0-.83-.44-1.61-2.67-2.14-2.48-.6-4.18-1.62-4.18-3.67 0-1.72 1.39-2.84 3.11-3.21V4h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-1.11-.64-1.87-2.22-1.87-1.5 0-2.4.68-2.4 1.64 0 .84.65 1.39 2.67 1.91s4.18 1.39 4.18 3.91c-.01 1.83-1.38 2.83-3.12 3.16z" fill="currentColor"/>
+      <circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="2"/>
+      <path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.2a3 3 0 0 1 0 5.6M18 14a5 5 0 0 1 3 4.6V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
     </svg>`,
   bookings: `
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z" fill="currentColor"/>
     </svg>`,
-  promotions: `
+  responseTime: `
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z" fill="currentColor"/>
+      <circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="2"/>
+      <path d="M12 9v4l3 2M9 2h6M12 2v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
-  conversion: `
+  rating: `
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99l1.5 1.5z" fill="currentColor"/>
+      <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
     </svg>`,
 };
 
@@ -118,14 +86,19 @@ function renderKpis(kpis) {
   container.innerHTML = kpis
     .map((kpi) => {
       const isNegative = kpi.deltaPercent < 0;
+      const isUnfavorable = kpi.goodWhenDown
+        ? kpi.deltaPercent > 0
+        : isNegative;
       const arrow = isNegative ? "↓" : "↑";
-      const deltaClass = isNegative ? "kpi-delta negative" : "kpi-delta";
-      const deltaAbs = Math.abs(kpi.deltaPercent).toLocaleString("pt-BR", {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      });
+      const deltaClass = isUnfavorable ? "kpi-delta negative" : "kpi-delta";
+      const hasDelta = Number.isFinite(kpi.deltaPercent);
+      const deltaAbs = hasDelta
+        ? Math.abs(kpi.deltaPercent).toLocaleString("pt-BR", {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          })
+        : "";
 
-      // Usa o SVG correspondente ou fallback
       const iconSvg = kpiIcons[kpi.id] || kpi.icon;
 
       return `
@@ -138,7 +111,7 @@ function renderKpis(kpis) {
             </div>
           </div>
           <div class="kpi-card-footer">
-            <span class="${deltaClass}">${arrow} ${deltaAbs}%</span>
+            ${hasDelta ? `<span class="${deltaClass}">${arrow} ${deltaAbs}%</span>` : ""}
             <span>${kpi.deltaLabel}</span>
           </div>
         </div>
@@ -158,6 +131,67 @@ const dashboardPercentChange = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
+
+function getRelativeChange(current, previous) {
+  return previous > 0 ? (current - previous) / previous : null;
+}
+
+function buildAttendantKpis(months) {
+  const currentIndex = months.findIndex(
+    (month) => month.month === dashboardMonthId,
+  );
+  const current = months[currentIndex];
+  const previous = currentIndex > 0 ? months[currentIndex - 1] : null;
+  if (!current) throw new Error("Os indicadores de agosto não estão disponíveis.");
+
+  const comparisons = "em relação ao mês anterior";
+  const number = (value) => Number(value);
+  const avgRating = number(current.avgRating);
+  const responseMinutes = number(current.avgResponseMinutes);
+
+  return [
+    {
+      id: "peopleServed",
+      label: "Pessoas atendidas",
+      value: dashboardNumber.format(number(current.clientsServed)),
+      deltaPercent: previous
+        ? getRelativeChange(number(current.clientsServed), number(previous.clientsServed))
+        : null,
+      deltaLabel: comparisons,
+    },
+    {
+      id: "bookings",
+      label: "Reservas realizadas",
+      value: dashboardNumber.format(number(current.bookings)),
+      deltaPercent: previous
+        ? getRelativeChange(number(current.bookings), number(previous.bookings))
+        : null,
+      deltaLabel: comparisons,
+    },
+    {
+      id: "responseTime",
+      label: "Tempo médio de resposta",
+      value: `${dashboardNumber.format(responseMinutes)} min`,
+      deltaPercent: previous
+        ? getRelativeChange(
+            responseMinutes,
+            number(previous.avgResponseMinutes),
+          )
+        : null,
+      deltaLabel: comparisons,
+      goodWhenDown: true,
+    },
+    {
+      id: "rating",
+      label: "Avaliação média",
+      value: `${dashboardNumber.format(avgRating)}/5`,
+      deltaPercent: previous
+        ? getRelativeChange(avgRating, number(previous.avgRating))
+        : null,
+      deltaLabel: comparisons,
+    },
+  ];
+}
 
 function renderAttendanceChart(months) {
   const container = document.getElementById("attendanceChart");
@@ -214,7 +248,6 @@ function renderAugustSummary(months) {
   const missed = Number(current.clientsMissed);
   const attendanceRate = served + missed ? served / (served + missed) : 0;
   const bookings = Number(current.bookings);
-  const conversionRate = served ? bookings / served : 0;
   const responseMinutes = Number(current.avgResponseMinutes);
   const ratingsCount = Number(current.ratingsCount);
 
@@ -238,13 +271,13 @@ function renderAugustSummary(months) {
       goodWhenDown: false,
     },
     {
-      label: "Taxa de conversão",
-      value: dashboardPercent.format(conversionRate),
-      change: previous && Number(previous.bookings) && Number(previous.clientsServed)
-        ? (conversionRate - Number(previous.bookings) / Number(previous.clientsServed)) /
-          (Number(previous.bookings) / Number(previous.clientsServed))
+      label: "Pessoas não atendidas",
+      value: dashboardNumber.format(missed),
+      change: previous && Number(previous.clientsMissed)
+        ? (missed - Number(previous.clientsMissed)) /
+          Number(previous.clientsMissed)
         : null,
-      goodWhenDown: false,
+      goodWhenDown: true,
     },
     {
       label: "Tempo médio de resposta",
@@ -286,10 +319,13 @@ async function renderDashboardReport() {
       throw new Error("Os dados mensais do relatório estão inválidos.");
     }
 
+    renderKpis(buildAttendantKpis(report.months));
     renderAttendanceChart(report.months);
     renderAugustSummary(report.months);
   } catch (error) {
     console.error("Erro ao carregar o resumo de atendimentos do dashboard:", error);
+    document.getElementById("kpiGrid").textContent =
+      "Não foi possível carregar os indicadores do atendente.";
     document.getElementById("attendanceChart").innerHTML =
       '<p class="dashboard-report-empty">Não foi possível carregar os dados de atendimentos.</p>';
     document.getElementById("summaryDonut").innerHTML = "";
@@ -371,7 +407,6 @@ async function initDashboard() {
     const nameEl = document.getElementById("dashUserName");
     if (nameEl && data.userName) nameEl.textContent = data.userName;
 
-    renderKpis(data.kpis);
     renderRecentBookings(data.recentBookings);
     renderCustomerActivity(data.customerActivity);
     renderDashboardReport();

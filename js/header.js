@@ -24,6 +24,59 @@ fetch(basePath("/components/header.html"))
 
     document.getElementById("header").innerHTML = html;
 
+    function mostrarNotificacao(mensagem, tipo = "success") {
+      document.querySelector(".site-toast")?.remove();
+      const toast = document.createElement("div");
+      toast.className = `site-toast ${tipo}`;
+      toast.setAttribute("role", tipo === "success" ? "status" : "alert");
+      toast.innerHTML = `
+        <span class="site-toast-icon">${tipo === "success" ? "✓" : "!"}</span>
+        <span>${mensagem}</span>
+      `;
+      document.body.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("open"));
+      window.setTimeout(() => {
+        toast.classList.remove("open");
+        window.setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    const menuToggle = document.querySelector(".menu-toggle");
+    const headerNavigation = document.querySelector(".header-text");
+
+    if (menuToggle && headerNavigation) {
+      menuToggle.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const isOpen = headerNavigation.classList.toggle("open");
+        menuToggle.classList.toggle("open", isOpen);
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute(
+          "aria-label",
+          isOpen ? "Fechar menu" : "Abrir menu",
+        );
+      });
+
+      headerNavigation.addEventListener("click", function (event) {
+        event.stopPropagation();
+      });
+
+      document.addEventListener("click", function () {
+        headerNavigation.classList.remove("open");
+        menuToggle.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Abrir menu");
+      });
+
+      window.addEventListener("resize", function () {
+        if (window.innerWidth > 850) {
+          headerNavigation.classList.remove("open");
+          menuToggle.classList.remove("open");
+          menuToggle.setAttribute("aria-expanded", "false");
+          menuToggle.setAttribute("aria-label", "Abrir menu");
+        }
+      });
+    }
+
     const pagina = window.location.pathname.split("/").pop() || "index.html";
 
     document.querySelectorAll(".header-text a.text").forEach((link) => {
@@ -180,20 +233,26 @@ fetch(basePath("/components/header.html"))
       const usuario = loginEmailInput.value.trim();
       const senha = loginPasswordInput.value.trim();
       if (usuario === "Voila@gmail.com" && senha === "1234") {
-        alert("Login realizado com sucesso!");
+        mostrarNotificacao("Login realizado com sucesso!");
         sessionStorage.setItem("usuarioLogado", usuario);
-        window.location.href = basePath("/intranet/atedente/index.html");
+        window.setTimeout(
+          () => (window.location.href = basePath("/intranet/atedente/index.html")),
+          500,
+        );
       } else if (usuario === "ricardo@iftm.edu.br" && senha === "1234") {
-        alert("Login realizado com sucesso!");
+        mostrarNotificacao("Login realizado com sucesso!");
         sessionStorage.setItem("usuarioLogado", usuario);
         entrar("Ricardo", usuario);
         sessionStorage.setItem("usuarioLogado", usuario);
       } else if (usuario === "ceo@voila.com" && senha === "1234") {
-        alert("Login realizado com sucesso!");
+        mostrarNotificacao("Login realizado com sucesso!");
         sessionStorage.setItem("usuarioLogado", usuario);
-        window.location.href = basePath("/intranet/ceo/index.html");
+        window.setTimeout(
+          () => (window.location.href = basePath("/intranet/ceo/index.html")),
+          500,
+        );
       } else {
-        alert("Usuário ou senha incorretos.");
+        mostrarNotificacao("Usuário ou senha incorretos.", "error");
       }
     });
 

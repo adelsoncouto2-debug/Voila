@@ -24,6 +24,25 @@ if (!headerContainer) {
       const pagina = window.location.pathname.split("/").pop() || "index.html";
       const header = headerContainer.querySelector(".header");
 
+      const menuToggle = header.querySelector(".menu-toggle");
+      const headerNavigation = header.querySelector(".header-text");
+      if (menuToggle && headerNavigation) {
+        menuToggle.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const isOpen = headerNavigation.classList.toggle("open");
+          menuToggle.classList.toggle("open", isOpen);
+          menuToggle.setAttribute("aria-expanded", String(isOpen));
+          menuToggle.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+        });
+        window.addEventListener("resize", () => {
+          if (window.innerWidth > 850) {
+            headerNavigation.classList.remove("open");
+            menuToggle.classList.remove("open");
+            menuToggle.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+
       header.querySelectorAll(".header-text a.text").forEach((link) => {
         const href = new URL(link.href).pathname.split("/").pop();
         if (href === pagina) {
@@ -91,6 +110,9 @@ if (!headerContainer) {
         notificationDropdown?.classList.remove("open");
         userButton?.setAttribute("aria-expanded", "false");
         notificationButton?.setAttribute("aria-expanded", "false");
+        headerNavigation?.classList.remove("open");
+        menuToggle?.classList.remove("open");
+        menuToggle?.setAttribute("aria-expanded", "false");
       });
 
       const usuarioSalvo = sessionStorage.getItem("usuarioLogado");

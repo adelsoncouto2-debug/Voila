@@ -99,6 +99,25 @@ function preencherPagina(item) {
 
   const paymentOptionsButton = document.querySelector(".cta-button");
   paymentOptionsButton.addEventListener("click", () => {
+    if (tipo === "hotel") {
+      sessionStorage.setItem(
+        "voila_checkout_booking",
+        JSON.stringify({
+          hotel: {
+            id,
+            name: item.nome,
+            price: item.precoNovo,
+            checkIn: item.dataIda,
+            checkOut: item.dataVolta,
+          },
+        }),
+      );
+      sessionStorage.removeItem("voila_selected_combo");
+      sessionStorage.removeItem("voila_payment_status");
+      window.location.assign("../pages/user/pagamento.html?checkout=1");
+      return;
+    }
+
     sessionStorage.setItem(
       "voila_selected_combo",
       JSON.stringify({

@@ -46,6 +46,9 @@
 
 
 
+const dashboardScriptUrl = document.currentScript.src;
+const dashboardSiteRootUrl = new URL("../../../", dashboardScriptUrl);
+
 async function getDashboardData() {
   const mockData = {
     userName: "Gerente",
@@ -492,8 +495,7 @@ function renderDestinations(destinations) {
 }
 
 function dashboardAssetPath(path) {
-  const base = typeof caminhoBase === "function" ? caminhoBase() : "";
-  return `${base}/${String(path).replace(/^\/+/, "")}`;
+  return new URL(String(path).replace(/^\/+/, ""), dashboardSiteRootUrl).href;
 }
 
 
